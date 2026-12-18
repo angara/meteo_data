@@ -46,3 +46,7 @@ Username from basic authorization header used in `hwid` to station name mapping.
     - `hwid` - sensor id (string)
     - `ts?` - sample timestamp (int, milliseconds)
     - `t?, d?, p?, h?, w?, g?, b?, r?` - values (float), at least one value required
+
+## Внутренние проверки
+
+`GET /healthz` возвращает 200 независимо от зависимостей. `GET /readyz` проверяет доступ к таблице meteo_stations с таймаутом 2 с и возвращает 200 или 503. Публичный прокси закрывает эти пути.
