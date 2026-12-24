@@ -14,12 +14,14 @@
 
 (defn validate-ts [ts]
   (let [now (System/currentTimeMillis)]
-    (if-not ts
+    (if (nil? ts)
       (tick/now)
-      (when-let [t (parse-long ts)]
+      (when-let [t (cond
+                     (integer? ts) ts
+                     (string? ts) (parse-long ts))]
         (when (and (> t (- now TS_BEFORE_NOW))
                    (< t (+ now TS_AFTER_NOW)))
-          (tick/instant t)))
+          (tick/instant (long t))))
       ,)))
 
 
@@ -44,7 +46,7 @@
   (reduce
    (fn [acc [k [v0 v1]]]
      (if-let [v (get params k)]
-       (if-let [fval (parse-double v)]
+       (if-let [fval (if (number? v) (double v) (parse-double v))]
          (if (and (<= v0 fval) (<= fval v1))
            (assoc acc k fval)
            (do
@@ -76,7 +78,17 @@
    ,))
 
 
+(defn- validate-types! [{:keys [params json-params] :as req}]
+  (when (and (contains? req :json-params) (not (map? json-params)))
+    (throw-resp! (jserr {:msg "expected JSON object"})))
+  (doseq [[k v] params]
+    (when-not (or (string? v)
+                  (and (number? v) (not (#{:hwid :psw} k))))
+      (throw-resp! (jserr {:msg "invalid parameter type" :field (name k)})))))
+
+
 (defn inbound-handler [{params :params :as req}]
+  (validate-types! req)
   (let [[auth _auth-params auth-id] (header-auth req)
         _ (when-not auth
             (throw-resp! (jserr {:msg "invalid auth" :auth auth-id})))
