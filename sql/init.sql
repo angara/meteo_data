@@ -18,7 +18,7 @@ comment on column meteo_data.vt is
   'first letter of [Temperature, Pessure, Humidity, Dewpoint, Bearing, Wind, Gust, Rainfall] in lower case'
   ;
 
-create unique index meteo_data_uniq on meteo_data (ts, st_id, vt) include (fval);
+create unique index meteo_data_uniq on meteo_data (st_id, ts, vt) include (fval);
 
 
 -- station information
